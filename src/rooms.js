@@ -342,7 +342,7 @@ function gamesRoom(place) {
             </div>
             <div class="ttt-mode" id="tttMode">
               <button class="ttt-mode__btn is-active" type="button" data-mode="ai" aria-pressed="true">vs. the lake</button>
-              <button class="ttt-mode__btn" type="button" data-mode="p2p" aria-pressed="false">vs. Sairam & Sophie</button>
+              <button class="ttt-mode__btn" type="button" data-mode="p2p" aria-pressed="false">vs. companion</button>
             </div>
           </div>
           <div class="ttt-board" id="tttBoard" role="grid" aria-label="Tic-tac-toe board">
@@ -413,6 +413,7 @@ function gamesRoom(place) {
     const resetEl = root.querySelector("#tttReset");
     const modeBtns = [...root.querySelectorAll(".ttt-mode__btn")];
     const titleEl = root.querySelector("#tttOpponent");
+    const p2pBtn = root.querySelector('.ttt-mode__btn[data-mode="p2p"]');
     const wins = [
       [0, 1, 2],
       [3, 4, 5],
@@ -566,7 +567,8 @@ function gamesRoom(place) {
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", String(active));
       });
-      if (titleEl) titleEl.textContent = mode === "ai" ? "the lake" : "Sairam & Sophie";
+      if (titleEl) titleEl.textContent = mode === "ai" ? "the lake" : PEOPLE.companion.name;
+      if (p2pBtn) p2pBtn.textContent = `vs. ${PEOPLE.companion.name}`;
       updateMyMark();
       resetBoard();
     }
@@ -625,7 +627,8 @@ function gamesRoom(place) {
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
-    if (titleEl) titleEl.textContent = mode === "ai" ? "the lake" : "Sairam & Sophie";
+    if (titleEl) titleEl.textContent = mode === "ai" ? "the lake" : PEOPLE.companion.name;
+    if (p2pBtn) p2pBtn.textContent = `vs. ${PEOPLE.companion.name}`;
 
     modeBtns.forEach((btn) => {
       btn.addEventListener("click", () => switchMode(btn.dataset.mode));
