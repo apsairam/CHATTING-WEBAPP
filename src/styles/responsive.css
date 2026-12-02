@@ -1,0 +1,889 @@
+/* ==========================================================================
+   Responsive adjustments
+   ========================================================================== */
+
+@media (min-width: 1200px) {
+  .chapter--left {
+    padding-left: clamp(13.5rem, 17vw, 17rem);
+  }
+
+  .chapter--right {
+    padding-right: clamp(3rem, 7vw, 7rem);
+  }
+}
+
+@media (max-width: 1199px) {
+  .legend {
+    display: none;
+  }
+
+  .top-btn--other .top-btn__label {
+    display: none;
+  }
+
+  .top-btn--other {
+    padding: 0 0.7rem;
+  }
+
+  .chapter--left {
+    padding-left: clamp(1.4rem, 5vw, 4rem);
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --topbar-h: 74px;
+  }
+
+  .chapter-now {
+    display: none;
+  }
+
+  .chapter {
+    padding-top: calc(var(--topbar-h) + 0.8rem);
+    padding-bottom: calc(var(--dock-h) + 1.6rem);
+  }
+
+  .chapter__card {
+    width: min(27rem, 100%);
+  }
+
+  .chapter--hero .chapter__card {
+    width: min(31rem, 100%);
+  }
+
+  .room__panel {
+    width: min(94vw, 780px);
+    max-height: 94svh;
+  }
+
+  #roomContent {
+    max-height: 94svh;
+  }
+
+  .tod-layout {
+    grid-template-columns: minmax(200px, 280px) 1fr;
+    gap: 1.5rem;
+  }
+
+  .tod-card {
+    max-height: 340px;
+  }
+
+  .memory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .letters-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .letter-stack {
+    margin-top: 0.2rem;
+  }
+
+  .call-layout {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .call-stage {
+    min-height: 300px;
+  }
+
+  .beacon-stage {
+    min-height: 400px;
+  }
+
+  .call-orbit {
+    width: 220px;
+    height: 220px;
+  }
+
+  .call-orbit--two {
+    width: 300px;
+    height: 300px;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --topbar-h: 68px;
+    --dock-h: 68px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  .grain {
+    opacity: 0.065;
+  }
+
+  .frame {
+    inset: 6px;
+  }
+
+  .frame::before {
+    inset: 3px;
+  }
+
+  .corner {
+    width: 58px;
+    height: 58px;
+  }
+
+  .topbar {
+    padding-inline: 0.7rem;
+    padding-top: max(0.7rem, env(safe-area-inset-top));
+    align-items: center;
+  }
+
+  .brand {
+    gap: 0.45rem;
+    padding: 0.4rem 0.65rem 0.42rem 0.45rem;
+  }
+
+  .brand__mark {
+    width: 31px;
+    height: 31px;
+  }
+
+  .brand__mark svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .brand__title {
+    font-size: 1.08rem;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .topbar__actions {
+    gap: 0.35rem;
+  }
+
+  .top-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .top-btn__label {
+    display: none;
+  }
+
+  .top-btn__icon .icon,
+  .top-btn__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Chapters settle at the bottom of the viewport, leaving the map above */
+
+  .chapter {
+    align-items: flex-end;
+    padding: calc(var(--topbar-h) + 0.4rem) 0.75rem calc(var(--dock-h) + 0.9rem);
+  }
+
+  .chapter__inner,
+  .chapter--left .chapter__inner,
+  .chapter--right .chapter__inner {
+    justify-content: center;
+  }
+
+  .chapter__card,
+  .chapter--hero .chapter__card {
+    width: 100%;
+    max-height: calc(100svh - var(--topbar-h) - var(--dock-h) - 2.2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.2rem 1.1rem 1.1rem;
+    border-radius: 3px 14px 4px 11px / 10px 3px 14px 4px;
+  }
+
+  .chapter__card::before {
+    inset: 5px;
+  }
+
+  .chapter__roman {
+    top: 0.3rem;
+    right: 0.9rem;
+    font-size: 4.4rem;
+    opacity: 0.8;
+  }
+
+  .card-sticker,
+  .chapter--right .card-sticker {
+    top: 9px;
+    right: 10px;
+    left: auto;
+    width: 42px;
+    transform: rotate(-5deg);
+  }
+
+  .chapter__top {
+    margin-bottom: 0.55rem;
+  }
+
+  .chapter__kicker {
+    font-size: 0.54rem;
+    letter-spacing: 0.18em;
+  }
+
+  .chapter__card h2 {
+    font-size: clamp(1.85rem, 8vw, 2.4rem);
+  }
+
+  .chapter--hero .chapter__card h2 {
+    font-size: clamp(2.6rem, 12vw, 3.7rem);
+  }
+
+  .chapter__card h2::after {
+    width: 36px;
+    margin-top: 0.35rem;
+  }
+
+  .chapter__sub {
+    font-size: 1rem;
+    margin-top: 0.35rem;
+  }
+
+  .chapter__body {
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    line-height: 1.62;
+  }
+
+  .chapter__bullets {
+    margin-top: 0.7rem;
+    padding-top: 0.65rem;
+    gap: 0.25rem;
+  }
+
+  .chapter__bullets li {
+    font-size: 0.65rem;
+  }
+
+  .hero-clocks {
+    margin-top: 0.8rem;
+    padding: 0.5rem 0 0.45rem;
+  }
+
+  .hero-clock {
+    padding: 0 0.55rem;
+  }
+
+  .hero-clock__top {
+    font-size: 0.52rem;
+  }
+
+  .hero-clock__top em {
+    display: none;
+  }
+
+  .hero-clock strong {
+    font-size: 1.35rem;
+  }
+
+  .hero-clock small {
+    font-size: 0.76rem;
+  }
+
+  .hero-diff {
+    font-size: 0.84rem;
+  }
+
+  .chapter__actions {
+    margin-top: 0.8rem;
+    gap: 0.7rem;
+  }
+
+  .btn {
+    padding: 0.76rem 1.1rem;
+    font-size: 0.65rem;
+  }
+
+  .chapter__hint {
+    font-size: 0.92rem;
+  }
+
+  .chapter__signature {
+    display: none;
+  }
+
+  /* Markers: only the current place keeps its label */
+
+  .marker__pin {
+    width: 31px;
+    height: 31px;
+  }
+
+  .marker__pin .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .marker__label {
+    display: none;
+  }
+
+  .marker.is-active .marker__label {
+    display: flex;
+    left: 28px;
+    right: auto;
+    transform: translateY(-50%) scale(0.9);
+    transform-origin: left center;
+  }
+
+  .marker.is-active.marker--label-left .marker__label {
+    left: auto;
+    right: 28px;
+    transform-origin: right center;
+  }
+
+  /* Dock becomes a full-width strip */
+
+  .dock {
+    left: 8px;
+    right: 8px;
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+    width: auto;
+    transform: none;
+    padding: 0.26rem;
+    gap: 0.05rem;
+    border-radius: 5px 13px 6px 11px;
+  }
+
+  .dock__item {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    padding: 0.42rem 0.1rem 0.36rem;
+    gap: 0.14rem;
+  }
+
+  .dock__icon .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dock__label {
+    font-size: 0.45rem;
+    letter-spacing: 0.05em;
+  }
+
+  .toast {
+    top: calc(var(--topbar-h) + 0.55rem);
+    bottom: auto;
+    font-size: 0.74rem;
+  }
+
+  /* Rooms become nearly full-screen paper */
+
+  .room {
+    padding: 0.35rem;
+    align-items: stretch;
+  }
+
+  .room__panel {
+    width: 100%;
+    max-height: 100svh;
+    border-radius: 3px 12px 4px 10px;
+  }
+
+  #roomContent {
+    max-height: calc(100svh - 0.7rem);
+    padding: 1.2rem 1rem 1.4rem;
+  }
+
+  .room__close {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .room-head {
+    padding-right: 2.2rem;
+  }
+
+  .room-head h2 {
+    font-size: clamp(1.75rem, 8vw, 2.4rem);
+  }
+
+  .room-head > p {
+    font-size: 0.96rem;
+  }
+
+  .chat-log {
+    height: min(44svh, 360px);
+    padding-right: 0.3rem;
+  }
+
+  .chat-row {
+    max-width: 90%;
+  }
+
+  .chat-form {
+    gap: 0.3rem;
+    padding: 0.3rem;
+  }
+
+  .chat-input {
+    height: 36px;
+  }
+
+  .round-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .chat-send {
+    width: 38px;
+    height: 38px;
+  }
+
+  .game-tab {
+    padding: 0.48rem 0.7rem;
+    font-size: 0.6rem;
+  }
+
+  .ttt-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .ttt-mode {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ttt-mode__btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.55rem;
+  }
+
+  .ttt-board,
+  .ttt-foot {
+    width: min(280px, 100%);
+  }
+
+  .tod-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 1.2rem;
+  }
+
+  .tod-card {
+    width: min(240px, 72vw);
+    max-height: none;
+  }
+
+  .tod-copy {
+    width: 100%;
+  }
+
+  .tod-copy h3 {
+    font-size: 1.7rem;
+  }
+
+  .memory-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-pick img {
+    max-height: 180px;
+  }
+
+  .memory-form__row {
+    align-items: stretch;
+  }
+
+  .field--inline {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .memory-form__actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+
+  .memory-grid {
+    gap: 0.85rem;
+  }
+
+  .polaroid {
+    padding: 7px 7px 9px;
+  }
+
+  .polaroid__body h3 {
+    font-size: 0.92rem;
+  }
+
+  .polaroid__body p {
+    font-size: 0.62rem;
+  }
+
+  .polaroid__sticker {
+    width: 42px;
+  }
+
+  .letter-paper {
+    padding: 0.9rem 0.85rem 0.8rem;
+  }
+
+  .letter-paper__head {
+    padding-left: 1.2rem;
+    font-size: 1.06rem;
+  }
+
+  .letter-paper textarea {
+    min-height: 190px;
+    padding-left: 1.2rem;
+    font-size: 1.16rem;
+    line-height: 27px;
+    background-size: auto;
+  }
+
+  .letter-paper__foot {
+    padding-left: 1.2rem;
+  }
+
+  .letter-select select {
+    max-width: 140px;
+    font-size: 0.92rem;
+  }
+
+  .seal-btn {
+    font-size: 0.56rem;
+  }
+
+  .letter-view {
+    padding: 0.5rem;
+  }
+
+  .letter-view__paper {
+    width: 100%;
+    max-height: 92svh;
+    padding: 1.4rem 1.1rem;
+  }
+
+  .letter-view__text {
+    padding-left: 0.8rem;
+    font-size: 1.2rem;
+    line-height: 29px;
+  }
+
+  .letter-view__from,
+  .letter-view__paper h2,
+  .letter-view__when,
+  .letter-view__date {
+    padding-left: 0.8rem;
+  }
+
+  .call-stage {
+    min-height: 270px;
+    padding: 1.4rem 1rem;
+  }
+
+  .beacon-stage {
+    min-height: 380px;
+    padding-top: 1rem;
+  }
+
+  .beacon-visual {
+    width: 160px;
+    height: 172px;
+  }
+
+  .beacon-visual__halo {
+    top: 74px;
+  }
+
+  .beacon-visual__beam {
+    top: 58px;
+  }
+
+  .beacon-visual__base {
+    bottom: 4px;
+  }
+
+  .beacon-visual__body {
+    bottom: 13px;
+    height: 72px;
+  }
+
+  .beacon-visual__lamp {
+    bottom: 83px;
+  }
+
+  .beacon-visual__roof {
+    bottom: 109px;
+  }
+
+  .moon {
+    top: calc(var(--topbar-h) + 0.45rem);
+    right: 0.9rem;
+    width: 58px;
+  }
+
+  .moon__phase {
+    font-size: 0.6rem;
+  }
+
+  .bird--one {
+    left: 54%;
+  }
+
+  .bird--two {
+    left: 62%;
+  }
+
+  .bird--three {
+    left: 68%;
+  }
+
+  .fish {
+    width: 30px;
+  }
+
+  .fish--two {
+    width: 36px;
+  }
+
+  .bell-button {
+    width: 100px;
+    height: 100px;
+  }
+
+  .bell-body .icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bell-rope {
+    height: 44px;
+    top: -44px;
+  }
+
+  .call-orbit {
+    width: 190px;
+    height: 190px;
+  }
+
+  .call-orbit--two {
+    width: 260px;
+    height: 260px;
+  }
+
+  .call-clocks {
+    gap: 0.5rem;
+  }
+
+  .call-person strong {
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .chapter {
+    padding-inline: 0.55rem;
+  }
+
+  .chapter__card,
+  .chapter--hero .chapter__card {
+    padding: 1.05rem 0.95rem 1rem;
+  }
+
+  .chapter__kicker {
+    white-space: normal;
+  }
+
+  .chapter__line {
+    display: none;
+  }
+
+  .chapter--hero .chapter__body {
+    font-size: 0.8rem;
+  }
+
+  .chapter__actions .btn {
+    width: 100%;
+  }
+
+  .chapter__actions .chapter__hint {
+    display: none;
+  }
+
+  .dock__label {
+    font-size: 0.42rem;
+  }
+
+  .room-head__row {
+    gap: 0.35rem;
+  }
+
+  .room-head__row .chip {
+    display: none;
+  }
+
+  .memory-grid {
+    gap: 0.7rem;
+  }
+
+  .memories-head {
+    align-items: flex-start;
+  }
+
+  .memories-head .btn {
+    width: 100%;
+  }
+
+  .chat-meta__note {
+    width: 100%;
+  }
+
+  .call-clocks {
+    grid-template-columns: 1fr;
+  }
+
+  .call-panel .btn {
+    font-size: 0.6rem;
+  }
+
+  .letter-view__wax {
+    width: 40px;
+    height: 40px;
+  }
+
+  .letter-view__text {
+    font-size: 1.1rem;
+    line-height: 27px;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand__mark {
+    display: none;
+  }
+
+  .brand__title {
+    font-size: 1rem;
+  }
+
+  .dock__item {
+    padding-top: 0.36rem;
+  }
+
+  .dock__label {
+    font-size: 0.39rem;
+  }
+
+  .hero-clock__top {
+    letter-spacing: 0.08em;
+  }
+
+  .hero-clock strong {
+    font-size: 1.2rem;
+  }
+
+  .hero-clock small {
+    font-size: 0.7rem;
+  }
+
+  .polaroid__body p {
+    display: none;
+  }
+}
+
+/* Short laptop screens */
+
+@media (min-width: 761px) and (max-height: 740px) {
+  .chapter__card {
+    padding-top: 1.5rem;
+    padding-bottom: 1.1rem;
+  }
+
+  .chapter--hero .chapter__card h2 {
+    font-size: clamp(2.7rem, 5vw, 3.8rem);
+  }
+
+  .chapter__card h2 {
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  }
+
+  .chapter__body {
+    margin-top: 0.65rem;
+    line-height: 1.6;
+  }
+
+  .chapter__bullets {
+    margin-top: 0.7rem;
+    padding-top: 0.65rem;
+  }
+
+  .hero-clocks {
+    margin-top: 0.8rem;
+  }
+
+  .chapter__signature {
+    margin-top: 0.8rem;
+  }
+
+  .chat-log {
+    height: min(39svh, 330px);
+  }
+
+  .room__panel,
+  #roomContent {
+    max-height: 95svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world,
+  .boat > svg,
+  .boat__glow,
+  .boat__wake,
+  .sun-glow,
+  .mist,
+  .mote,
+  .marker__pin::after,
+  .landmark .beacon-beams,
+  .landmark .house-windows,
+  .landmark .house-smoke,
+  .landmark .grass-blades,
+  .call-orbit,
+  .tod-card__inner,
+  .world__stars::after,
+  .bird,
+  .bird svg {
+    animation: none !important;
+  }
+
+  .fish,
+  .fish__ripple {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .chapter__card {
+    transition: opacity 0.2s linear !important;
+    transform: none !important;
+  }
+
+  .chapter.is-before .chapter__card,
+  .chapter.is-after .chapter__card {
+    opacity: 0;
+  }
+}

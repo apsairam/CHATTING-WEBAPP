@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Chapters — parchment cards that arrive as the lake scrolls
+   ========================================================================== */
+
+.chapters {
+  position: relative;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.chapter {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--topbar-h) + 1rem) clamp(1.4rem, 7vw, 6rem) calc(var(--dock-h) + 2.4rem);
+  pointer-events: none;
+}
+
+.chapter--left {
+  justify-content: flex-start;
+}
+
+.chapter--right {
+  justify-content: flex-end;
+}
+
+.chapter__inner {
+  width: 100%;
+  display: flex;
+  pointer-events: none;
+}
+
+.chapter--left .chapter__inner {
+  justify-content: flex-start;
+}
+
+.chapter--right .chapter__inner {
+  justify-content: flex-end;
+}
+
+.chapter__card {
+  position: relative;
+  width: min(29rem, 100%);
+  padding: clamp(1.55rem, 2.6vw, 2.3rem) clamp(1.4rem, 2.6vw, 2.2rem) 1.4rem;
+  border: 1px solid rgba(89, 67, 44, 0.3);
+  border-radius: 3px 17px 4px 14px / 13px 4px 17px 5px;
+  background:
+    radial-gradient(125% 90% at 8% 2%, rgba(255, 253, 246, 0.92), transparent 58%),
+    radial-gradient(90% 70% at 92% 100%, rgba(166, 130, 83, 0.16), transparent 64%),
+    linear-gradient(155deg, #f9f0de 0%, #f1e2c8 58%, #e8d5b4 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.62) inset,
+    0 26px 54px -24px rgba(20, 30, 31, 0.75),
+    0 6px 16px -8px rgba(20, 30, 31, 0.3);
+  color: var(--ink);
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(91, 74, 58, 0.35) transparent;
+  opacity: 0;
+  transform: translateY(34px) scale(0.982);
+  transition:
+    opacity 0.65s ease,
+    transform 0.9s var(--ease-soft);
+}
+
+.chapter__card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(97, 73, 47, 0.14);
+  border-radius: 2px 12px 3px 10px / 9px 3px 12px 4px;
+  pointer-events: none;
+}
+
+.chapter__card::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 0 0 4px 0;
+  background: linear-gradient(315deg, rgba(125, 95, 59, 0.22), rgba(255, 252, 244, 0.4) 48%, transparent 50%);
+  pointer-events: none;
+}
+
+.chapter.is-active .chapter__card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay: 0.06s;
+}
+
+.chapter.is-before .chapter__card {
+  opacity: 0;
+  transform: translateY(-38px) scale(0.982);
+}
+
+.chapter.is-after .chapter__card {
+  opacity: 0;
+  transform: translateY(38px) scale(0.982);
+}
+
+.chapter--hero .chapter__card {
+  width: min(33rem, 100%);
+}
+
+.chapter__roman {
+  position: absolute;
+  top: 0.15rem;
+  right: 1rem;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: clamp(4.8rem, 9vw, 7rem);
+  font-weight: 500;
+  line-height: 0.8;
+  color: rgba(122, 91, 55, 0.1);
+  pointer-events: none;
+  user-select: none;
+}
+
+.card-sticker {
+  position: absolute;
+  top: -28px;
+  right: -40px;
+  z-index: 2;
+  width: clamp(50px, 5vw, 64px);
+  height: auto;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 7px 9px rgba(44, 34, 22, 0.26));
+  pointer-events: none;
+}
+
+.chapter--right .card-sticker {
+  right: auto;
+  left: -40px;
+  transform: rotate(6deg);
+}
+
+.chapter__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.chapter__kicker {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.chapter__line {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(91, 74, 58, 0.34), transparent);
+}
+
+.chapter__card h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 0.18rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4vw, 3.15rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.chapter--hero .chapter__card h2 {
+  font-size: clamp(3rem, 6vw, 5rem);
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+}
+
+.chapter__card h2::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 2px;
+  margin-top: 0.42rem;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  transform: rotate(-1deg);
+}
+
+.chapter__sub {
+  position: relative;
+  z-index: 1;
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 1.7vw, 1.24rem);
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.chapter__body {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.9rem;
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+
+.chapter__bullets {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.33rem;
+  margin: 1rem 0 0;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid rgba(91, 74, 58, 0.16);
+  list-style: none;
+}
+
+.chapter__bullets li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.chapter__bullets li span {
+  width: 4px;
+  height: 4px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgba(184, 146, 93, 0.16);
+  transform: translateY(-2px);
+}
+
+.chapter__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem 1rem;
+  margin-top: 1.15rem;
+}
+
+.chapter__hint {
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  line-height: 1.1;
+  color: var(--ink-faint);
+  transform: rotate(-1deg);
+}
+
+.chapter__signature {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.2rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed rgba(91, 74, 58, 0.22);
+  font-family: var(--font-hand);
+  font-size: 1.08rem;
+  line-height: 1.2;
+  color: var(--ink-faint);
+  text-align: right;
+  transform: rotate(-0.5deg);
+}
+
+/* Live clocks on the first card */
+
+.hero-clocks {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-top: 1.15rem;
+  padding: 0.65rem 0 0.55rem;
+  border-top: 1px solid rgba(91, 74, 58, 0.2);
+  border-bottom: 1px solid rgba(91, 74, 58, 0.2);
+}
+
+.hero-clock {
+  padding: 0 0.7rem;
+}
+
+.hero-clock:first-child {
+  padding-left: 0;
+  border-right: 1px solid rgba(91, 74, 58, 0.16);
+}
+
+.hero-clock:last-child {
+  padding-right: 0;
+}
+
+.hero-clock__top {
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.hero-clock__top em {
+  font-family: var(--font-hand);
+  font-size: 0.8rem;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+  opacity: 0.8;
+}
+
+.clock-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgba(184, 146, 93, 0.18);
+  transition: background-color 0.3s ease;
+}
+
+.clock-dot.is-asleep {
+  background: rgba(91, 74, 58, 0.32);
+  box-shadow: none;
+}
+
+.hero-clock strong {
+  display: block;
+  margin-top: 0.05rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.hero-clock small {
+  display: block;
+  margin-top: 0.04rem;
+  font-family: var(--font-hand);
+  font-size: 0.82rem;
+  line-height: 1.1;
+  color: var(--ink-faint);
+}
+
+.hero-diff {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.42rem;
+  font-family: var(--font-hand);
+  font-size: 0.92rem;
+  color: var(--ink-faint);
+}
+
+/* Scroll hint at the foot of the first chapter */
+
+.chapter--hero .chapter__hint {
+  display: inline-flex;
+  align-items: center;
+}
+
+.chapter--hero .chapter__hint::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  margin-right: 0.45rem;
+  background: rgba(91, 74, 58, 0.35);
+}
+
+/* Thin scrollbars inside paper cards */
+
+.chapter__card::-webkit-scrollbar,
+.room__panel ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.chapter__card::-webkit-scrollbar-thumb,
+.room__panel ::-webkit-scrollbar-thumb {
+  background: rgba(91, 74, 58, 0.28);
+  border-radius: 99px;
+}
+
+.chapter__card::-webkit-scrollbar-track,
+.room__panel ::-webkit-scrollbar-track {
+  background: transparent;
+}
