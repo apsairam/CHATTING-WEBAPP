@@ -1,8 +1,8 @@
 {
   "rules": {
     "deux-au-lac": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && (auth.uid === 'REPLACE_WITH_SOPHIE_UID' || auth.uid === 'REPLACE_WITH_SAIRAM_UID')",
+      ".write": "auth != null && (auth.uid === 'REPLACE_WITH_SOPHIE_UID' || auth.uid === 'REPLACE_WITH_SAIRAM_UID')"
     }
   }
 }

@@ -52,24 +52,35 @@ Append `?hour=21` (or any hour `0`–`24`) to the URL to freeze the lake at that
 
 ## Deploy for free
 
-See **[HOSTING.md](HOSTING.md)** for a step-by-step guide to deploy on **Vercel** (or Netlify, Cloudflare Pages, GitHub Pages) with a custom domain and change the login credentials.
+See **[HOSTING.md](HOSTING.md)** for a step-by-step guide to deploy on **Vercel** (or Netlify, Cloudflare Pages, GitHub Pages) with a custom domain and the private two-account login.
 
-The site runs without a backend. To make the two phones share the same lake, add a free Firebase Realtime Database and copy the `VITE_FIREBASE_*` values from `.env.example` into Vercel. HOSTING.md walks through the project, anonymous sign-in, rules, and environment variables.
+The site runs without a backend. To make the two phones share the same lake, add a free Firebase Realtime Database, enable Email/Password Authentication, and copy the `VITE_FIREBASE_*` values plus `VITE_ALLOWED_UIDS` from `.env.example` into Vercel. HOSTING.md walks through the project, accounts, UID-locked rules, and environment variables.
 
 The build is a plain static site with relative asset paths (`base: "./"`), so it works at a domain root **and** under a subpath.
 
 ---
 
-## Login (local preview gate)
+## Login and privacy
 
-Default credentials (change in `src/auth.js` before sharing):
+There are two modes:
+
+**With Firebase configured** (shared mode):
+
+- The gate is a real Firebase **Email/Password** login.
+- Only accounts whose UIDs appear in `VITE_ALLOWED_UIDS` are accepted by the app.
+- `database.rules.json` independently allows reads and writes only for those same UIDs.
+- Sessions use `browserSessionPersistence`; closing the browser asks you to sign in again.
+- **Lock this device** signs out and returns to the email gate.
+- The Firebase web config is public in the bundle by design. The password and the UID rules are what protect the data.
+
+**Without Firebase** (local preview):
 
 - **Username**: `root`
 - **Password**: `root`
 
 After login you choose **Sophie** or **Sairam**. Your choice persists in `localStorage`; you can switch anytime from the top-bar avatar button.
 
-> This is a client-side gate, not real security. Anyone with the URL and dev-tools can read the credentials. Keep the link private.
+> The local `root` / `root` gate is cosmetic and only suitable for development on your own device. For a shared or public URL, use the Firebase Email/Password setup in HOSTING.md.
 
 ---
 
@@ -79,8 +90,9 @@ Without Firebase keys, everything still works on one browser: rooms use
 `localStorage`, photos and voice notes use IndexedDB, and the light syncs
 across tabs through the `storage` event.
 
-With the `VITE_FIREBASE_*` values configured, Firebase Realtime Database carries
-the same lake between both phones:
+With the `VITE_FIREBASE_*` values **and a non-empty `VITE_ALLOWED_UIDS`**
+configured, Firebase Realtime Database carries the same lake between both
+phones, and only the allowlisted accounts can reach it:
 
 - the lighthouse lamp (and its disconnect signal)
 - chat text, photos, and voice notes
@@ -91,8 +103,9 @@ the same lake between both phones:
 
 The AI tic-tac-toe game and Truth-or-Dare stay local. Photos are downscaled to
 1000px JPEGs and cached in IndexedDB first, so reopening the site doesn't
-re-download them. If Firebase is missing or unreachable, the site falls back to
-local-only mode without breaking.
+re-download them. Without Firebase the site falls back to local-only mode. With
+Firebase configured but unreachable, the gate stays closed until sign-in
+succeeds, so the lake stays behind the locked gate.
 
 ---
 
@@ -117,4 +130,4 @@ Cormorant Garamond, Caveat, and Jost are self-hosted through Fontsource, so the 
 - GSAP for smooth interpolation
 - Lenis for inertial scrolling
 - Fontsource for self-hosted fonts
-- Firebase (optional) for cross-device sync; the app runs locally without it
+- Firebase Authentication (Email/Password + UID allowlist) and Realtime Database (optional) for secure cross-device sync; the app runs locally without it
