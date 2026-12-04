@@ -502,6 +502,35 @@
       </div>
     </div>
 
+    <aside class="lake-inbox" id="lakeInbox" aria-label="New on the lake" hidden>
+      <section class="lake-inbox__panel" id="lakeInboxPanel" aria-label="New messages and keepsakes" hidden>
+        <header class="lake-inbox__head">
+          <div class="lake-inbox__heading">
+            <span class="eyebrow">Waiting for you</span>
+            <h2>New on the lake</h2>
+          </div>
+          <div class="lake-inbox__head-actions">
+            <button class="lake-inbox__clear" id="lakeInboxClear" type="button">Clear all</button>
+            <button class="lake-inbox__close" id="lakeInboxClose" type="button" aria-label="Close new items">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        </header>
+        <div class="lake-inbox__list" id="lakeInboxList"></div>
+      </section>
+      <button
+        class="lake-inbox__toggle"
+        id="lakeInboxToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="lakeInboxPanel"
+        aria-label="New messages and keepsakes"
+      >
+        <span class="lake-inbox__icon" id="lakeInboxIcon" aria-hidden="true"></span>
+        <span class="lake-inbox__badge" id="lakeInboxBadge" hidden>0</span>
+      </button>
+    </aside>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <noscript>

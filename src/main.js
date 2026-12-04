@@ -31,6 +31,7 @@ import {
   reducedMotion,
 } from "./ui.js";
 import { buildRoom } from "./rooms.js";
+import { initInbox } from "./inbox.js";
 import { migrateLegacyMemories, warmMediaCache } from "./media-cache.js";
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -96,6 +97,13 @@ void (async () => {
 
 const auth = initAuth({ onChange: handleIdentityChange });
 restoreBeaconAfterReload();
+
+const inbox = initInbox({
+  onOpenPlace: (placeId) => {
+    const place = findPlace(placeId);
+    if (place?.room) openRoom(place);
+  },
+});
 
 /* ------------------------------------------------------------------ */
 /* Build the map interface                                             */
@@ -303,6 +311,7 @@ function handleIdentityChange(id, detail = {}) {
   refreshSky();
   refreshBeacon();
   paintOtherSide();
+  inbox.notifyIdentityChange();
   if (detail.reason === "other-side") {
     toast(`Seeing the lake from ${PEOPLE.viewer.name}'s side.`);
   } else {
@@ -623,6 +632,7 @@ function openRoom(place) {
     els.roomClose.focus();
   });
   state.isRoomOpen = true;
+  inbox.setActiveRoom(place.id);
   lenis?.stop();
   chimeSoft();
 }
@@ -630,6 +640,7 @@ function openRoom(place) {
 function closeRoom() {
   if (!state.isRoomOpen) return;
   state.isRoomOpen = false;
+  inbox.setActiveRoom(null);
   els.room.classList.remove("is-open");
   document.body.classList.remove("room-open");
   if (!document.documentElement.classList.contains("gate-open")) lenis?.start();

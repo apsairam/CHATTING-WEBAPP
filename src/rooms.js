@@ -44,6 +44,7 @@ const STORE = {
   letters: "deux-au-lac-letters-v1",
   callRoom: "deux-au-lac-call-room-v1",
   sound: "deux-au-lac-sound-v1",
+  tod: "deux-au-lac-tod-v1",
 };
 
 const PATH = {
@@ -52,6 +53,7 @@ const PATH = {
   memories: "deux-au-lac/memories/meta",
   media: "deux-au-lac/media",
   ttt: "deux-au-lac/ttt",
+  tod: "deux-au-lac/tod",
   callRoom: "deux-au-lac/callRoom",
 };
 
@@ -589,7 +591,7 @@ function gamesRoom(place) {
                 <span class="tod-face tod-back">
                   <span class="tod-back__kind" id="todKind">Truth</span>
                   <span class="tod-back__text" id="todText" aria-live="polite">What's a small thing I do that makes your day better?</span>
-                  <span class="tod-back__by">from the lake</span>
+                  <span class="tod-back__by" id="todBy">from the lake</span>
                 </span>
               </span>
             </button>
@@ -955,25 +957,94 @@ function gamesRoom(place) {
     const card = root.querySelector("#todCard");
     const kindEl = root.querySelector("#todKind");
     const textEl = root.querySelector("#todText");
+    const byEl = root.querySelector("#todBy");
     const drawBtn = root.querySelector("#todDraw");
     let lastPrompt = -1;
     let flipTimer = null;
+    let todAt = 0;
+    let todSnapshotSeen = false;
+    let todRemoteUnsub = () => {};
+
+    function normalizeDraw(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const text = String(raw.text || "").trim();
+      const at = Number(raw.at) || 0;
+      if (!text || !at) return null;
+      return {
+        kind: raw.kind === "dare" ? "dare" : "truth",
+        text,
+        byId: String(raw.byId || ""),
+        by: String(raw.by || ""),
+        at,
+      };
+    }
+
+    /**
+     * Paint the shared card. Remote draws use the same reset-then-flip timing
+     * as a local draw, so both phones move through the animation together.
+     */
+    function paintDraw(draw, { animate = true } = {}) {
+      clearTimeout(flipTimer);
+      if (!animate) {
+        kindEl.textContent = draw.kind === "dare" ? "Dare" : "Truth";
+        kindEl.dataset.kind = draw.kind;
+        textEl.textContent = draw.text;
+        if (byEl) byEl.textContent = draw.by ? `from ${draw.by}` : "from the lake";
+        card.classList.add("is-flipped");
+        return;
+      }
+      card.classList.remove("is-flipped");
+      flipTimer = setTimeout(() => {
+        kindEl.textContent = draw.kind === "dare" ? "Dare" : "Truth";
+        kindEl.dataset.kind = draw.kind;
+        textEl.textContent = draw.text;
+        if (byEl) byEl.textContent = draw.by ? `from ${draw.by}` : "from the lake";
+        card.classList.add("is-flipped");
+      }, 170);
+    }
+
+    function rememberDraw(draw) {
+      todAt = draw.at;
+      writeStore(STORE.tod, draw);
+    }
 
     function drawPrompt() {
       let index = Math.floor(Math.random() * PROMPTS.length);
       if (index === lastPrompt) index = (index + 1) % PROMPTS.length;
       lastPrompt = index;
       const prompt = PROMPTS[index];
-      card.classList.remove("is-flipped");
-      clearTimeout(flipTimer);
-      flipTimer = setTimeout(() => {
-        kindEl.textContent = prompt.kind === "truth" ? "Truth" : "Dare";
-        kindEl.dataset.kind = prompt.kind;
-        textEl.textContent = prompt.text;
-        card.classList.add("is-flipped");
-      }, 170);
+      const draw = {
+        kind: prompt.kind === "dare" ? "dare" : "truth",
+        text: prompt.text,
+        byId: PEOPLE.viewer.id,
+        by: PEOPLE.viewer.name,
+        at: Date.now(),
+      };
+      rememberDraw(draw);
+      paintDraw(draw);
+      if (isSyncEnabled()) void setRemote(PATH.tod, draw);
     }
 
+    function subscribeTod() {
+      if (!isSyncEnabled()) return;
+      todRemoteUnsub = onRemote(PATH.tod, (raw) => {
+        const draw = normalizeDraw(raw);
+        const firstSnapshot = !todSnapshotSeen;
+        todSnapshotSeen = true;
+        if (!draw || draw.at <= todAt) return;
+        rememberDraw(draw);
+        paintDraw(draw, { animate: !firstSnapshot });
+      });
+    }
+
+    // A card drawn while away is waiting, already facing up, when the house opens.
+    const savedDraw = normalizeDraw(readStore(STORE.tod, null));
+    if (savedDraw) {
+      todAt = savedDraw.at;
+      paintDraw(savedDraw, { animate: false });
+    }
+
+    subscribeTod();
     drawBtn.addEventListener("click", drawPrompt);
     card.addEventListener("click", drawPrompt);
 
@@ -981,6 +1052,7 @@ function gamesRoom(place) {
       clearTimeout(aiTimer);
       clearTimeout(syncTimer);
       clearTimeout(flipTimer);
+      todRemoteUnsub();
       remoteUnsub();
       window.removeEventListener("storage", onStorage);
     };

@@ -81,7 +81,7 @@ password: root
 
 ## 5. Connect Firebase (free, shared between both phones)
 
-The site is already wired for Firebase. Without configuration it runs local-only. With the Firebase values, the lighthouse, chat, letters, photos, tic-tac-toe board, and call link are stored in Firebase and shared.
+The site is already wired for Firebase. Without configuration it runs local-only. With the Firebase values, the lighthouse, chat, letters, photos, tic-tac-toe board, Truth-or-Dare draw, and call link are stored in Firebase and shared, and the new-activity inbox watches them for each phone.
 
 > This setup deliberately does **not** use Firebase Authentication. To make the database accessible without login, the rules in §5.4 allow public read/write under `deux-au-lac`. Anyone who gets the database URL can read or change the lake. Keep the deployment URL private.
 
@@ -184,8 +184,9 @@ What these rules do:
 | Letters | ✅ | ✅ |
 | Photo memories + hearts | ✅ metadata and photo nodes | ✅ IndexedDB |
 | Tic-tac-toe P2P | ✅ shared board | ✅ last board |
+| Truth or Dare | ✅ shared draw, both phones flip together | ✅ last card |
+| New-activity inbox | watches every shared node | ✅ seen timestamps + waiting list |
 | Jitsi call link | ✅ same room on both phones | ✅ |
-| Truth or Dare | local draw | — |
 | Tic-tac-toe vs. the lake | local AI game | ✅ separate AI board |
 
 ### Photo cache behavior

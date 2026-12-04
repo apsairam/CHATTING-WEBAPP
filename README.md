@@ -25,6 +25,7 @@ The sky over the lake follows the local clock — dawn pinks, bright afternoon b
 - **Birds** — paper-cut silhouettes drifting across the sky (hidden at night).
 - **Fish** — white and ink fish that leap from the water at random intervals.
 - **“See the other side” button** in the top bar — instantly swaps your view to the other person’s shore (clocks, signature, lighthouse state).
+- **A small message lamp** on the right — gathers new chat, letters, memories, tic-tac-toe turns, and Truth-or-Dare draws under the place they came from. The list is remembered per device, so things sent while you were away are still waiting.
 
 ---
 
@@ -94,11 +95,15 @@ the same lake between both phones:
 - letters
 - photo memories, captions, and hearts
 - the shared tic-tac-toe board
+- Truth-or-Dare draws (both phones flip to the same card)
 - the Jitsi call-room link
 
-The AI tic-tac-toe game and Truth-or-Dare stay local. Photos are downscaled to
-1000px JPEGs and cached in IndexedDB first, so reopening the site doesn't
-re-download them. Without Firebase the site falls back to local-only mode.
+The unread inbox is local to each device: it watches the shared nodes and keeps
+its own seen timestamps in `localStorage`, so activity that arrived while the
+other phone was closed still appears under the right place. The AI
+tic-tac-toe game stays local. Photos are downscaled to 1000px JPEGs and cached
+in IndexedDB first, so reopening the site doesn't re-download them. Without
+Firebase the site falls back to local-only mode.
 
 > The Firebase rules are public under `deux-au-lac` because this setup does not
 > use Firebase Authentication. Anyone who gets the database URL can read or
