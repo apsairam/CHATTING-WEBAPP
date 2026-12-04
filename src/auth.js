@@ -2,16 +2,17 @@ import { IDENTITIES, PEOPLE, setViewerIdentity } from "./data.js";
 import { escapeHTML } from "./ui.js";
 
 /*
- * This is a private-feeling front door, not real security. The credentials
- * live in the browser bundle, so anyone who opens dev tools can read them.
- * Keep the site on an unlisted URL and read HOSTING.md before sharing it.
+ * Simple client-side gate. The credentials are baked into the browser bundle
+ * (VITE_SITE_USERNAME / VITE_SITE_PASSWORD), so this is a privacy curtain, not
+ * real security. With Firebase configured, the shared database is public and
+ * the deployment URL is the real privacy boundary. Keep it unlisted.
  *
- * For now both people use the same words:
+ * Defaults:
  *   username: root
  *   password: root
  */
-const USERNAME = "root";
-const PASSWORD = "root";
+const SITE_USERNAME = String(import.meta.env.VITE_SITE_USERNAME || "root").trim().toLowerCase();
+const SITE_PASSWORD = String(import.meta.env.VITE_SITE_PASSWORD || "root");
 
 const AUTH_KEY = "deux-au-lac-auth-v1";
 const IDENTITY_KEY = "deux-au-lac-identity-v1";
@@ -188,8 +189,8 @@ export function initAuth({ onChange } = {}) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const username = userInput?.value.trim().toLowerCase() || "";
-    const password = passInput?.value.trim().toLowerCase() || "";
-    if (username === USERNAME && password === PASSWORD) {
+    const password = passInput?.value || "";
+    if (username === SITE_USERNAME && password === SITE_PASSWORD) {
       writeAuth(true);
       errorEl.textContent = "";
       form.reset();

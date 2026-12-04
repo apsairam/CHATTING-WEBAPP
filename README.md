@@ -52,24 +52,31 @@ Append `?hour=21` (or any hour `0`–`24`) to the URL to freeze the lake at that
 
 ## Deploy for free
 
-See **[HOSTING.md](HOSTING.md)** for a step-by-step guide to deploy on **Vercel** (or Netlify, Cloudflare Pages, GitHub Pages) with a custom domain and change the login credentials.
+See **[HOSTING.md](HOSTING.md)** for a step-by-step guide to deploy on **Vercel** (or Netlify, Cloudflare Pages, GitHub Pages) with a custom domain, a simple username/password gate, and Firebase storage for chats and photos.
 
-The site runs without a backend. To make the two phones share the same lake, add a free Firebase Realtime Database and copy the `VITE_FIREBASE_*` values from `.env.example` into Vercel. HOSTING.md walks through the project, anonymous sign-in, rules, and environment variables.
+The site runs without a backend. To make the two phones share the same lake, add a free Firebase Realtime Database and copy the `VITE_FIREBASE_*` values from `.env.example` into Vercel. This setup does **not** use Firebase Authentication; the database rules are public under `deux-au-lac`, so keep the deployment URL private. HOSTING.md walks through the project, gate, rules, and environment variables.
 
 The build is a plain static site with relative asset paths (`base: "./"`), so it works at a domain root **and** under a subpath.
 
 ---
 
-## Login (local preview gate)
+## Login and privacy
 
-Default credentials (change in `src/auth.js` before sharing):
+The gate is a simple **client-side** username/password screen. Set your own values with:
+
+```dotenv
+VITE_SITE_USERNAME=your-username
+VITE_SITE_PASSWORD=your-password
+```
+
+If unset, the defaults are:
 
 - **Username**: `root`
 - **Password**: `root`
 
 After login you choose **Sophie** or **Sairam**. Your choice persists in `localStorage`; you can switch anytime from the top-bar avatar button.
 
-> This is a client-side gate, not real security. Anyone with the URL and dev-tools can read the credentials. Keep the link private.
+> The credentials are baked into the browser bundle, so this is a privacy curtain, not real security. Keep the deployment URL unlisted, use a unique password, and do not store sensitive documents. With Firebase enabled, the database is public under `deux-au-lac` — anyone who gets the database URL can read or write it directly.
 
 ---
 
@@ -91,8 +98,13 @@ the same lake between both phones:
 
 The AI tic-tac-toe game and Truth-or-Dare stay local. Photos are downscaled to
 1000px JPEGs and cached in IndexedDB first, so reopening the site doesn't
-re-download them. If Firebase is missing or unreachable, the site falls back to
-local-only mode without breaking.
+re-download them. Without Firebase the site falls back to local-only mode.
+
+> The Firebase rules are public under `deux-au-lac` because this setup does not
+> use Firebase Authentication. Anyone who gets the database URL can read or
+> write the lake directly. The deployment URL is the only privacy boundary, so
+> keep it unlisted. For real account protection, use the `secure-auth-backup`
+> branch.
 
 ---
 
@@ -117,4 +129,4 @@ Cormorant Garamond, Caveat, and Jost are self-hosted through Fontsource, so the 
 - GSAP for smooth interpolation
 - Lenis for inertial scrolling
 - Fontsource for self-hosted fonts
-- Firebase (optional) for cross-device sync; the app runs locally without it
+- Firebase Realtime Database (optional) for cross-device sync; no Firebase Authentication, and the app runs locally without it

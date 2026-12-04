@@ -1,13 +1,14 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
 /*
  * Firebase is optional. When the VITE_FIREBASE_* variables are present the
- * lake becomes shared between phones. Without them, everything still works
- * on this device using localStorage + IndexedDB.
+ * lake becomes shared between phones. There is deliberately no Firebase
+ * Authentication: the username/password gate in auth.js is a client-side
+ * curtain, and database.rules.json allows public access under deux-au-lac.
  *
- * See HOSTING.md for the five-minute setup.
+ * Keep the deployed URL private. Anyone who gets the URL can open dev tools,
+ * read the Firebase config, and read or write the shared database directly.
  */
 const env = import.meta.env;
 
@@ -29,7 +30,6 @@ export const firebaseConfig = { ...config };
 
 let app = null;
 let db = null;
-let auth = null;
 let resolveReady;
 let readyResolved = false;
 
@@ -47,26 +47,12 @@ if (isFirebaseEnabled) {
   try {
     app = initializeApp(config);
     db = getDatabase(app);
-    auth = getAuth(app);
-
-    // Anonymous auth lets the database rules require a signed-in user while
-    // keeping the front door simple. If Anonymous sign-in is not enabled yet,
-    // the database may still work in test mode.
-    signInAnonymously(auth)
-      .catch((error) => {
-        console.warn(
-          "[Deux au Lac] Firebase anonymous sign-in is unavailable. Enable Anonymous auth in the Firebase console, or use Realtime Database test mode.",
-          error?.code || error?.message || error
-        );
-      })
-      .finally(finishReady);
   } catch (error) {
     console.warn("[Deux au Lac] Firebase could not start. Continuing on this device.", error);
-    finishReady();
   }
-} else {
-  finishReady();
 }
+
+finishReady();
 
 export function getFirebaseApp() {
   return app;
@@ -74,8 +60,4 @@ export function getFirebaseApp() {
 
 export function getDb() {
   return db;
-}
-
-export function getFirebaseAuth() {
-  return auth;
 }

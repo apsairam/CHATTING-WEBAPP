@@ -1,6 +1,8 @@
 # Hosting Deux au Lac on Vercel (free, $0)
 
-This guide walks you through deploying the site to Vercel with a custom domain, keeping it free forever.
+This guide walks you through deploying the site to Vercel with a custom domain, a simple username/password gate, and optional Firebase storage for chats and photos.
+
+> **This setup is privacy by obscurity, not real security.** The username and password live in the browser bundle. The Firebase database is public when sync is enabled. Keep the deployment URL private and do not store anything you would be devastated to lose.
 
 ---
 
@@ -9,6 +11,7 @@ This guide walks you through deploying the site to Vercel with a custom domain, 
 - A GitHub (or GitLab/Bitbucket) account
 - A Vercel account (free tier) — sign up at <https://vercel.com/signup> with GitHub
 - This project pushed to a Git repository
+- Optional: a free Firebase account for cross-device chats and photos
 
 ---
 
@@ -19,7 +22,7 @@ This guide walks you through deploying the site to Vercel with a custom domain, 
 git init
 git add .
 git commit -m "Initial commit: Deux au Lac"
-# Create a new repo on GitHub (private is fine), then:
+# Create a new repo on GitHub, then:
 git remote add origin https://github.com/<your-username>/<repo-name>.git
 git branch -M Main
 git push -u origin Main
@@ -54,34 +57,33 @@ Vercel will build and give you a URL like `https://deux-au-lac-abc123.vercel.app
 
 ---
 
-## 4. Change the login credentials (important)
+## 4. Set the site username and password
 
-The default `root` / `root` is only for local testing. **Change it before sharing the live URL.**
+The gate is a simple client-side curtain. It keeps casual visitors out, but it does not encrypt anything or protect the Firebase database. The credentials are baked into the browser bundle, so anyone who opens dev tools can find them.
 
-Edit `src/auth.js`:
+Set your own values in `.env.local` for local development and in Vercel for the live site:
 
-```js
-const USERNAME = "your-chosen-username";
-const PASSWORD = "your-chosen-password";
+```dotenv
+VITE_SITE_USERNAME=your-username
+VITE_SITE_PASSWORD=your-password
 ```
 
-Commit and push — Vercel auto-redeploys.
+If you leave them unset, the defaults are:
 
-```bash
-git add src/auth.js
-git commit -m "Update login credentials"
-git push
+```text
+username: root
+password: root
 ```
 
-> **Note**: This is still a client-side gate, not real authentication. Anyone with the URL and dev-tools can see the credentials. Keep the link private (unlisted), or switch to Firebase email/password auth (see §6).
+> Use a password you do not use anywhere else. It is visible in the deployed JavaScript bundle, so treat it as a door sign, not a lock.
 
 ---
 
 ## 5. Connect Firebase (free, shared between both phones)
 
-The site is already wired for Firebase. Without the keys it runs in local-only
-mode; with the keys, the lighthouse, chat, letters, photos, tic-tac-toe board,
-and call link are shared.
+The site is already wired for Firebase. Without configuration it runs local-only. With the Firebase values, the lighthouse, chat, letters, photos, tic-tac-toe board, and call link are stored in Firebase and shared.
+
+> This setup deliberately does **not** use Firebase Authentication. To make the database accessible without login, the rules in §5.4 allow public read/write under `deux-au-lac`. Anyone who gets the database URL can read or change the lake. Keep the deployment URL private.
 
 ### 5.1 Create the project and database
 
@@ -89,16 +91,11 @@ and call link are shared.
 2. Give it a private name (for example `deux-au-lac`). Google Analytics is not needed.
 3. In the left menu, open **Build → Realtime Database → Create Database**.
 4. Pick the region closest to you (Singapore `asia-southeast1` is a good choice for the Philippines and India).
-5. Choose **Start in test mode** for now. You will replace the rules in step 5.4.
+5. Choose **Start in locked mode** for now. You will replace the rules in §5.4.
 
-### 5.2 Enable anonymous sign-in
+### 5.2 Leave Authentication disabled
 
-1. Open **Build → Authentication → Get started**.
-2. Open the **Sign-in method** tab.
-3. Enable **Anonymous** and save.
-
-The app signs each visitor in anonymously so the database rules can require a
-signed-in user without adding another password screen.
+The app does not use Firebase Authentication. You do not need to enable Email/Password, Anonymous, or any other sign-in method.
 
 ### 5.3 Copy the web config
 
@@ -112,9 +109,12 @@ Create `.env.local` in the project root:
 cp .env.example .env.local
 ```
 
-Then fill it in:
+Then fill in the site gate and the Firebase values:
 
 ```dotenv
+VITE_SITE_USERNAME=your-username
+VITE_SITE_PASSWORD=your-password
+
 VITE_FIREBASE_API_KEY=AIza...
 VITE_FIREBASE_AUTH_DOMAIN=deux-au-lac.firebaseapp.com
 VITE_FIREBASE_DATABASE_URL=https://deux-au-lac-default-rtdb.asia-southeast1.firebasedatabase.app
@@ -124,8 +124,7 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
 VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
 ```
 
-`VITE_FIREBASE_DATABASE_URL` is the important one. Copy the exact URL shown at
-the top of the Realtime Database page.
+`VITE_FIREBASE_DATABASE_URL` is the important Firebase value; copy the exact URL shown at the top of the Realtime Database page.
 
 Restart the dev server:
 
@@ -135,7 +134,7 @@ npm run dev
 
 The room header should now say **shared** instead of **this device**.
 
-### 5.4 Put the database rules in place
+### 5.4 Make the database rules public for this app
 
 The repository includes `database.rules.json`:
 
@@ -143,30 +142,35 @@ The repository includes `database.rules.json`:
 {
   "rules": {
     "deux-au-lac": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": true,
+      ".write": true
     }
   }
 }
 ```
 
-Paste that into **Realtime Database → Rules → Publish**. Or, with the Firebase
-CLI:
+Paste it into **Realtime Database → Rules → Publish**. Or, with the Firebase CLI:
 
 ```bash
 npx firebase-tools login
 npx firebase-tools deploy --only database
 ```
 
-The rules keep the lake under the `deux-au-lac` path and require a signed-in
-(anonymous) visitor. The app writes nothing outside that path.
+What these rules do:
+
+- They allow anyone, signed in or not, to read and write everything under `deux-au-lac`.
+- Everything outside `deux-au-lac` remains denied.
+- This is required because the app does not use Firebase Authentication.
+- Anyone with the database URL can bypass the site gate and read/write the lake directly. The database URL is in the deployed JavaScript bundle.
+
+> Keep the deployment URL private. If the link leaks, the data is effectively public. Do not store sensitive photos or documents here.
 
 ### 5.5 Add the same variables to Vercel
 
 1. Vercel → your project → **Settings → Environment Variables**.
-2. Add each `VITE_FIREBASE_*` variable from `.env.local`.
+2. Add `VITE_SITE_USERNAME`, `VITE_SITE_PASSWORD`, and every `VITE_FIREBASE_*` value from `.env.local`.
 3. Apply them to **Production**, **Preview**, and **Development**.
-4. Redeploy (or push a commit). Vite bakes these values into the build.
+4. Redeploy (or push a commit). Vite bakes these values into the build, so changing them requires a new deploy.
 
 ---
 
@@ -186,26 +190,21 @@ The rules keep the lake under the `deux-au-lac` path and require a signed-in
 
 ### Photo cache behavior
 
-- A chosen photo is downscaled in the browser to a **1000px JPEG**, usually
-  under ~400 KB as a base64 data URL.
-- The base64 is written to **IndexedDB** (`deux-au-lac-cache-v1` → `media`)
-  before anything is sent to Firebase.
-- On the next visit, photos are read from IndexedDB immediately. Firebase is
-  only asked for photos this device has never seen.
-- Memories metadata stays in `localStorage`, stripped of image data, so the
-  JSON stays tiny.
-- Old versions stored full base64 photos inside `localStorage`. On first load
-  those are automatically moved into IndexedDB and removed from localStorage.
-- The shelf is soft-capped at **24 photos** to stay comfortably inside the
-  Firebase Spark free tier (1 GB storage, 10 GB/month download).
+- A chosen photo is downscaled in the browser to a **1000px JPEG**, usually under ~400 KB as a base64 data URL.
+- The base64 is written to **IndexedDB** (`deux-au-lac-cache-v1` → `media`) before anything is sent to Firebase.
+- On the next visit, photos are read from IndexedDB immediately. Firebase is only asked for photos this device has never seen.
+- Memories metadata stays in `localStorage`, stripped of image data, so the JSON stays tiny.
+- Old versions stored full base64 photos inside `localStorage`. On first load those are automatically moved into IndexedDB and removed from localStorage.
+- The shelf is soft-capped at **24 photos** to stay comfortably inside the Firebase Spark free tier (1 GB storage, 10 GB/month download).
 
 ### Privacy note
 
-The `root` / `root` gate is a private-feeling front door, not real security.
-The Firebase web config is visible in the browser bundle, and Anonymous auth
-means anyone who finds the URL can create a session. Keep the deployed URL
-unlisted. For stronger privacy later, switch to Firebase email/password auth
-for the two of you and change the rules to allow only your two UIDs.
+- The site gate is client-side only. `VITE_SITE_USERNAME` and `VITE_SITE_PASSWORD` are visible in the browser bundle.
+- The Firebase database rules are public under `deux-au-lac`. The database URL is visible in the bundle.
+- The deployment URL is the only real privacy boundary. Keep it unlisted.
+- The local cache is not encrypted. A person with access to an unlocked device can read cached photos and messages.
+- Keep periodic exports of the Realtime Database if the data matters to you.
+- If you later want real account protection, the `secure-auth-backup` branch in this repository contains a Firebase Email/Password version with UID-locked rules.
 
 ---
 
@@ -216,10 +215,12 @@ for the two of you and change the rules to allow only your two UIDs.
 | **Blank page / 404 on refresh** | Ensure `vite.config.js` has `base: "./"` (it does). Vercel serves SPAs correctly by default. |
 | **Fonts not loading** | Fonts are self-hosted via Fontsource; they’re bundled. Check the Network tab for 404s on `.woff2` files. |
 | **Rooms say “this device” instead of “shared”** | The `VITE_FIREBASE_*` variables are missing from the build. Add them in Vercel and redeploy. |
-| **Lighthouse never lights on the other phone** | Check that Anonymous sign-in is enabled (§5.2), the database rules are published (§5.4), and `VITE_FIREBASE_DATABASE_URL` is the exact URL from the console. |
+| **Lighthouse never lights on the other phone** | Check that `VITE_FIREBASE_DATABASE_URL` is the exact URL from the console and that the public rules in §5.4 are published. |
 | **Photos show “developing…” forever** | The photo node is still uploading, or the database rules block reads. Check the browser console and the Realtime Database → Data tab. |
+| **Console shows `PERMISSION_DENIED`** | The rules were not published, or they do not allow `deux-au-lac`. Publish the rules in §5.4. |
+| **Anyone with the link can read the data** | Expected with public rules. Keep the URL private, or switch to the secure branch for real account protection. |
 | **Custom domain shows “Invalid SSL”** | Wait 10–15 min after DNS propagates; Vercel provisions Let’s Encrypt automatically. |
-| **Build fails with “out of memory”** | The build is small (~420 kB JS / ~132 kB gzip). If it happens, add `NODE_OPTIONS=--max-old-space-size=4096` in Vercel build env. |
+| **Build fails with “out of memory”** | The build is small (~416 kB JS / ~131 kB gzip). If it happens, add `NODE_OPTIONS=--max-old-space-size=4096` in Vercel build env. |
 
 ---
 
