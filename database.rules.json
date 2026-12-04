@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "deux-au-lac": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

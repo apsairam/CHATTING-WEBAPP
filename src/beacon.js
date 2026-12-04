@@ -1,13 +1,14 @@
 import { IDENTITIES, PEOPLE } from "./data.js";
 import { readStore, writeStore, toast } from "./ui.js";
+import { onRemote, onSyncReady, registerDisconnect, setRemote, isSyncEnabled } from "./sync.js";
 
 /*
- * The lighthouse is a tiny shared signal. It lives in localStorage so two
- * tabs on the same browser can see each other. For two different phones,
- * connect this module to Firebase or Supabase — see HOSTING.md.
+ * The lighthouse is a tiny shared signal. localStorage keeps two tabs on the
+ * same browser in step; Firebase carries the same light to the other phone.
  */
 const KEY = "deux-au-lac-beacon-v1";
 const RETURN_KEY = "deux-au-lac-beacon-return-v1";
+const REMOTE_PATH = "deux-au-lac/beacon";
 const RETURN_WINDOW_MS = 10_000;
 
 function emptyLights() {
@@ -24,6 +25,8 @@ function normalize(raw) {
 
 let state = normalize(readStore(KEY, null));
 const subscribers = new Set();
+let syncReady = false;
+let presenceId = null;
 
 function modeFor(lights) {
   const count = IDENTITIES.reduce((total, person) => total + (lights[person.id] ? 1 : 0), 0);
@@ -67,7 +70,30 @@ function emit() {
   return beacon;
 }
 
+function publishLight(id) {
+  if (!isSyncEnabled()) return;
+  void setRemote(`${REMOTE_PATH}/${id}`, {
+    on: Boolean(state.lights[id]),
+    at: Date.now(),
+  });
+}
+
+function armPresence() {
+  if (!syncReady || !isSyncEnabled()) return;
+  const id = PEOPLE.viewer.id;
+  if (presenceId && presenceId !== id) {
+    // Switching identity should not leave a second ghost light burning.
+    state.lights[presenceId] = false;
+    writeStore(KEY, state);
+    publishLight(presenceId);
+  }
+  presenceId = id;
+  publishLight(id);
+  void registerDisconnect(`${REMOTE_PATH}/${id}`, { on: false, at: Date.now() });
+}
+
 export function refreshBeacon() {
+  armPresence();
   return emit();
 }
 
@@ -80,6 +106,7 @@ export function toggleMyLight() {
     toast("The lamp couldn't be saved in this browser. Check your storage settings.");
     return getBeaconState();
   }
+  publishLight(id);
   return emit();
 }
 
@@ -115,6 +142,7 @@ function douseForClose() {
   rememberForReload();
   state.lights[id] = false;
   writeStore(KEY, state);
+  publishLight(id);
   emit();
 }
 
@@ -132,6 +160,7 @@ export function restoreBeaconAfterReload({ force = false } = {}) {
   if (state.lights[saved.id]) return;
   state.lights[saved.id] = true;
   if (!writeStore(KEY, state)) return;
+  publishLight(saved.id);
   emit();
 }
 
@@ -140,11 +169,37 @@ window.addEventListener("beforeunload", douseForClose);
 window.addEventListener("pageshow", (event) => {
   closeHandled = false;
   if (event.persisted) restoreBeaconAfterReload({ force: true });
+  armPresence();
 });
 
 window.addEventListener("storage", (event) => {
   if (event.key !== KEY) return;
   state = normalize(readStore(KEY, null));
+  emit();
+});
+
+/*
+ * Firebase's own disconnect hook catches the case where the browser is killed
+ * before pagehide can run.
+ */
+onSyncReady((ready) => {
+  syncReady = Boolean(ready);
+  armPresence();
+});
+
+onRemote(REMOTE_PATH, (remote) => {
+  if (!remote || typeof remote !== "object") return;
+  let changed = false;
+  for (const person of IDENTITIES) {
+    const entry = remote[person.id];
+    const on = entry && typeof entry === "object" ? Boolean(entry.on) : Boolean(entry);
+    if (state.lights[person.id] !== on) {
+      state.lights[person.id] = on;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  writeStore(KEY, state);
   emit();
 });
 

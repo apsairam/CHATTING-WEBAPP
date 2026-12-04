@@ -31,6 +31,7 @@ import {
   reducedMotion,
 } from "./ui.js";
 import { buildRoom } from "./rooms.js";
+import { migrateLegacyMemories, warmMediaCache } from "./media-cache.js";
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
@@ -83,11 +84,15 @@ const els = {
   otherSideIcon: document.getElementById("otherSideIcon"),
   overviewBtn: document.getElementById("overviewBtn"),
   brandHome: document.getElementById("brandHome"),
-  loader: document.getElementById("loader"),
   motes: document.getElementById("motes"),
 };
 
-document.body.classList.add("is-loading");
+// Pull cached photos into memory immediately so the grasslands open without
+// a network wait. Legacy localStorage photos are moved into IndexedDB first.
+void (async () => {
+  await migrateLegacyMemories();
+  await warmMediaCache();
+})();
 
 const auth = initAuth({ onChange: handleIdentityChange });
 restoreBeaconAfterReload();
@@ -746,7 +751,7 @@ els.soundBtn.addEventListener("click", () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Loader + boot                                                       */
+/* Boot                                                                */
 /* ------------------------------------------------------------------ */
 
 function boot() {
@@ -755,21 +760,7 @@ function boot() {
   buildAnchors();
   refreshIdentityUI();
   applyJourney(0);
-
-  const image = document.querySelector(".world__image");
-  const finish = () => {
-    window.setTimeout(() => {
-      els.loader.classList.add("is-done");
-      document.body.classList.remove("is-loading");
-      buildAnchors();
-      requestScrollUpdate();
-    }, reducedMotion ? 0 : 650);
-  };
-  if (image?.complete) finish();
-  else {
-    image?.addEventListener("load", finish, { once: true });
-    image?.addEventListener("error", finish, { once: true });
-  }
+  requestScrollUpdate();
 }
 
 window.addEventListener("resize", () => {

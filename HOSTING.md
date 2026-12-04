@@ -21,8 +21,8 @@ git add .
 git commit -m "Initial commit: Deux au Lac"
 # Create a new repo on GitHub (private is fine), then:
 git remote add origin https://github.com/<your-username>/<repo-name>.git
-git branch -M main
-git push -u origin main
+git branch -M Main
+git push -u origin Main
 ```
 
 ---
@@ -73,61 +73,139 @@ git commit -m "Update login credentials"
 git push
 ```
 
-> **Note**: This is still a client-side gate, not real authentication. Anyone with the URL and dev-tools can see the credentials. Keep the link private (unlisted), or add a real backend (see §6).
+> **Note**: This is still a client-side gate, not real authentication. Anyone with the URL and dev-tools can see the credentials. Keep the link private (unlisted), or switch to Firebase email/password auth (see §6).
 
 ---
 
-## 5. Environment variables (none required)
+## 5. Connect Firebase (free, shared between both phones)
 
-The build uses `base: "./"` so it works at any path. No `VITE_` variables are needed.
+The site is already wired for Firebase. Without the keys it runs in local-only
+mode; with the keys, the lighthouse, chat, letters, photos, tic-tac-toe board,
+and call link are shared.
 
-If you later add a backend (Firebase/Supabase), add their keys in **Settings → Environment Variables** and redeploy.
+### 5.1 Create the project and database
 
----
+1. Open <https://console.firebase.google.com> → **Add project**.
+2. Give it a private name (for example `deux-au-lac`). Google Analytics is not needed.
+3. In the left menu, open **Build → Realtime Database → Create Database**.
+4. Pick the region closest to you (Singapore `asia-southeast1` is a good choice for the Philippines and India).
+5. Choose **Start in test mode** for now. You will replace the rules in step 5.4.
 
-## 6. Real two-phone sync (optional, still free)
+### 5.2 Enable anonymous sign-in
 
-Today the lighthouse, chat, letters, and photos sync only across **tabs in the same browser** via `localStorage` + `storage` events.
+1. Open **Build → Authentication → Get started**.
+2. Open the **Sign-in method** tab.
+3. Enable **Anonymous** and save.
 
-To sync across **two different phones**, connect a free backend:
+The app signs each visitor in anonymously so the database rules can require a
+signed-in user without adding another password screen.
 
-| Backend | Free tier | Good for |
-|---------|-----------|----------|
-| **Firebase Realtime Database** (Spark) | 1 GB storage, 10 GB/month download | Tiny JSON sync (beacon, chat, letters) |
-| **Supabase** (Free) | 500 MB Postgres, 1 GB files, 2 GB bandwidth | Structured data + auth + storage for photos |
+### 5.3 Copy the web config
 
-### Quick Firebase sketch
+1. Open **Project settings** (gear icon) → **General**.
+2. Scroll to **Your apps** → **Web** (`</>`).
+3. Register the app (nickname `deux-au-lac`) and copy the `firebaseConfig` values.
 
-1. Create a Firebase project → **Realtime Database** → **Start in test mode**
-2. Copy the config (apiKey, authDomain, databaseURL, projectId, …)
-3. Add to Vercel **Environment Variables** (prefixed `VITE_`)
-4. In `src/beacon.js`, replace the `localStorage` read/write with:
+Create `.env.local` in the project root:
 
-```js
-import { initializeApp } from "firebase/app";
-import { getDatabase, ref, onValue, set, update } from "firebase/database";
+```bash
+cp .env.example .env.local
+```
 
-const app = initializeApp({
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-});
-const db = getDatabase(app);
+Then fill it in:
 
-function listen(fn) {
-  const beaconRef = ref(db, "beacon");
-  onValue(beaconRef, (snap) => fn(snap.val() || emptyLights()));
-}
+```dotenv
+VITE_FIREBASE_API_KEY=AIza...
+VITE_FIREBASE_AUTH_DOMAIN=deux-au-lac.firebaseapp.com
+VITE_FIREBASE_DATABASE_URL=https://deux-au-lac-default-rtdb.asia-southeast1.firebasedatabase.app
+VITE_FIREBASE_PROJECT_ID=deux-au-lac
+VITE_FIREBASE_STORAGE_BUCKET=deux-au-lac.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
+VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
+```
 
-function write(lights) {
-  update(ref(db, "beacon"), { lights });
+`VITE_FIREBASE_DATABASE_URL` is the important one. Copy the exact URL shown at
+the top of the Realtime Database page.
+
+Restart the dev server:
+
+```bash
+npm run dev
+```
+
+The room header should now say **shared** instead of **this device**.
+
+### 5.4 Put the database rules in place
+
+The repository includes `database.rules.json`:
+
+```json
+{
+  "rules": {
+    "deux-au-lac": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
 }
 ```
 
-5. Do the same for chat/letters/photos if desired.
+Paste that into **Realtime Database → Rules → Publish**. Or, with the Firebase
+CLI:
 
-> The current code already isolates the sync layer in `beacon.js`; swapping the storage adapter is a few dozen lines.
+```bash
+npx firebase-tools login
+npx firebase-tools deploy --only database
+```
+
+The rules keep the lake under the `deux-au-lac` path and require a signed-in
+(anonymous) visitor. The app writes nothing outside that path.
+
+### 5.5 Add the same variables to Vercel
+
+1. Vercel → your project → **Settings → Environment Variables**.
+2. Add each `VITE_FIREBASE_*` variable from `.env.local`.
+3. Apply them to **Production**, **Preview**, and **Development**.
+4. Redeploy (or push a commit). Vite bakes these values into the build.
+
+---
+
+## 6. What syncs, and how photos are cached
+
+| Feature | Shared through Firebase | Kept locally as a fast cache |
+|---------|-------------------------|------------------------------|
+| Lighthouse lamp | ✅ both phones | ✅ last known state |
+| Chat text | ✅ | ✅ last 200 messages |
+| Chat photos and voice notes | ✅ base64 in Realtime Database | ✅ IndexedDB |
+| Letters | ✅ | ✅ |
+| Photo memories + hearts | ✅ metadata and photo nodes | ✅ IndexedDB |
+| Tic-tac-toe P2P | ✅ shared board | ✅ last board |
+| Jitsi call link | ✅ same room on both phones | ✅ |
+| Truth or Dare | local draw | — |
+| Tic-tac-toe vs. the lake | local AI game | ✅ separate AI board |
+
+### Photo cache behavior
+
+- A chosen photo is downscaled in the browser to a **1000px JPEG**, usually
+  under ~400 KB as a base64 data URL.
+- The base64 is written to **IndexedDB** (`deux-au-lac-cache-v1` → `media`)
+  before anything is sent to Firebase.
+- On the next visit, photos are read from IndexedDB immediately. Firebase is
+  only asked for photos this device has never seen.
+- Memories metadata stays in `localStorage`, stripped of image data, so the
+  JSON stays tiny.
+- Old versions stored full base64 photos inside `localStorage`. On first load
+  those are automatically moved into IndexedDB and removed from localStorage.
+- The shelf is soft-capped at **24 photos** to stay comfortably inside the
+  Firebase Spark free tier (1 GB storage, 10 GB/month download).
+
+### Privacy note
+
+The `root` / `root` gate is a private-feeling front door, not real security.
+The Firebase web config is visible in the browser bundle, and Anonymous auth
+means anyone who finds the URL can create a session. Keep the deployed URL
+unlisted. For stronger privacy later, switch to Firebase email/password auth
+for the two of you and change the rules to allow only your two UIDs.
 
 ---
 
@@ -137,9 +215,11 @@ function write(lights) {
 |---------|-----|
 | **Blank page / 404 on refresh** | Ensure `vite.config.js` has `base: "./"` (it does). Vercel serves SPAs correctly by default. |
 | **Fonts not loading** | Fonts are self-hosted via Fontsource; they’re bundled. Check the Network tab for 404s on `.woff2` files. |
-| **Lighthouse never lights on the other phone** | You’re using `localStorage` only. Add Firebase/Supabase per §6. |
+| **Rooms say “this device” instead of “shared”** | The `VITE_FIREBASE_*` variables are missing from the build. Add them in Vercel and redeploy. |
+| **Lighthouse never lights on the other phone** | Check that Anonymous sign-in is enabled (§5.2), the database rules are published (§5.4), and `VITE_FIREBASE_DATABASE_URL` is the exact URL from the console. |
+| **Photos show “developing…” forever** | The photo node is still uploading, or the database rules block reads. Check the browser console and the Realtime Database → Data tab. |
 | **Custom domain shows “Invalid SSL”** | Wait 10–15 min after DNS propagates; Vercel provisions Let’s Encrypt automatically. |
-| **Build fails with “out of memory”** | The build is tiny (~170 kB JS). If it happens, add `NODE_OPTIONS=--max-old-space-size=4096` in Vercel build env. |
+| **Build fails with “out of memory”** | The build is small (~420 kB JS / ~132 kB gzip). If it happens, add `NODE_OPTIONS=--max-old-space-size=4096` in Vercel build env. |
 
 ---
 
@@ -153,7 +233,7 @@ git commit -m "Describe the change"
 git push        # Vercel auto-deploys
 ```
 
-Every push to `main` triggers a new production deploy. Preview deploys are created for pull requests automatically.
+Every push to your production branch (`Main` in this repository) triggers a new deploy. Preview deploys are created for pull requests automatically.
 
 ---
 
@@ -163,7 +243,7 @@ Every push to `main` triggers a new production deploy. Preview deploys are creat
 |------|------|
 | Vercel Hobby plan | $0/month (unlimited personal projects, 100 GB bandwidth) |
 | Custom domain | ~$10–15/year at your registrar (Vercel doesn’t charge) |
-| Firebase Spark / Supabase Free | $0/month |
+| Firebase Spark | $0/month (1 GB stored, 10 GB/month downloaded) |
 
 Total: **$0/month** for hosting + domain registration only.
 

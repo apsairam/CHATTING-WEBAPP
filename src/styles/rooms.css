@@ -333,6 +333,17 @@
   height: 34px;
 }
 
+.chat-media-pending {
+  display: inline-block;
+  padding: 0.55rem 0.7rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  color: var(--paper-light);
+  opacity: 0.78;
+}
+
 .chat-sticker-wrap {
   display: flex;
   flex-direction: column;
@@ -982,6 +993,29 @@
 
 .polaroid__photo--real {
   filter: sepia(0.06) saturate(1.02) contrast(1.02);
+}
+
+.polaroid__photo--waiting::after {
+  content: "developing…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(239, 228, 207, 0.42);
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  color: var(--ink-soft);
+  animation: photoDevelop 1.8s ease-in-out infinite;
+}
+
+@keyframes photoDevelop {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
 }
 
 .polaroid__remove {

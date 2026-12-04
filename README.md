@@ -16,8 +16,8 @@ The sky over the lake follows the local clock — dawn pinks, bright afternoon b
 | II · The Letter Dock | **Letters** | Seal wax letters for later; open-when notes |
 | III · The Island | **Chat** | Tiny messages that float like leaves |
 | IV · The Lighthouse | **Calls** | A shared lamp: dark → one light (warm) → both (red). **The light goes out when you close the page.** |
-| V · The House | **Games** | Tic-tac-toe and Truth-or-Dare |
-| VI · The Grasslands | **Memories** | Add photos (downscaled, stored locally), captions, hearts |
+| V · The House | **Games** | Tic-tac-toe (vs. the lake or vs. each other) and Truth-or-Dare |
+| VI · The Grasslands | **Memories** | Add photos (downscaled, cached in IndexedDB), captions, hearts |
 
 ### Alive details
 - **Real moon** — calculated from the synodic month; shows the correct crescent/gibbous/full shape and name (e.g., “Waxing gibbous”).
@@ -52,7 +52,9 @@ Append `?hour=21` (or any hour `0`–`24`) to the URL to freeze the lake at that
 
 ## Deploy for free
 
-See **[HOSTING.md](HOSTING.md)** for a step-by-step guide to deploy on **Vercel** (or Netlify, Cloudflare Pages, GitHub Pages) with a custom domain, change the login credentials, and optionally add a free backend (Firebase/Supabase) for true cross-device sync.
+See **[HOSTING.md](HOSTING.md)** for a step-by-step guide to deploy on **Vercel** (or Netlify, Cloudflare Pages, GitHub Pages) with a custom domain and change the login credentials.
+
+The site runs without a backend. To make the two phones share the same lake, add a free Firebase Realtime Database and copy the `VITE_FIREBASE_*` values from `.env.example` into Vercel. HOSTING.md walks through the project, anonymous sign-in, rules, and environment variables.
 
 The build is a plain static site with relative asset paths (`base: "./"`), so it works at a domain root **and** under a subpath.
 
@@ -73,13 +75,24 @@ After login you choose **Sophie** or **Sairam**. Your choice persists in `localS
 
 ## What is shared today
 
-Right now the rooms use `localStorage`:
+Without Firebase keys, everything still works on one browser: rooms use
+`localStorage`, photos and voice notes use IndexedDB, and the light syncs
+across tabs through the `storage` event.
 
-- chat, letters, memories, and the call-room link persist **in the same browser only**
-- the lighthouse state syncs across tabs via the `storage` event
-- the tic-tac-toe board is a solo practice round
-- the call button opens a Jitsi room in a new tab
-- **real two-person sync across devices needs a free backend** such as Firebase Spark or Supabase Free (see HOSTING.md)
+With the `VITE_FIREBASE_*` values configured, Firebase Realtime Database carries
+the same lake between both phones:
+
+- the lighthouse lamp (and its disconnect signal)
+- chat text, photos, and voice notes
+- letters
+- photo memories, captions, and hearts
+- the shared tic-tac-toe board
+- the Jitsi call-room link
+
+The AI tic-tac-toe game and Truth-or-Dare stay local. Photos are downscaled to
+1000px JPEGs and cached in IndexedDB first, so reopening the site doesn't
+re-download them. If Firebase is missing or unreachable, the site falls back to
+local-only mode without breaking.
 
 ---
 
@@ -104,4 +117,4 @@ Cormorant Garamond, Caveat, and Jost are self-hosted through Fontsource, so the 
 - GSAP for smooth interpolation
 - Lenis for inertial scrolling
 - Fontsource for self-hosted fonts
-- Zero runtime dependencies beyond the above
+- Firebase (optional) for cross-device sync; the app runs locally without it
