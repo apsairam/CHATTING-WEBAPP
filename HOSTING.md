@@ -54,43 +54,53 @@ Vercel will build and give you a URL like `https://deux-au-lac-abc123.vercel.app
 
 ---
 
-## 4. Connect Firebase (free, shared between both phones)
+## 4. Change the login credentials (important)
 
-The site is already wired for Firebase. Without configuration it runs local-only.
-With Firebase plus the two account UIDs, the lighthouse, chat, letters, photos,
-tic-tac-toe board, and call link are shared — and only those two accounts can
-read or write the database.
+The default `root` / `root` is only for local testing. **Change it before sharing the live URL.**
 
-> Do this before sharing the live URL. Until the rules in §4.5 are published, a
-> new database in test mode may be open to anyone who has its URL.
+Edit `src/auth.js`:
 
-### 4.1 Create the project and database
+```js
+const USERNAME = "your-chosen-username";
+const PASSWORD = "your-chosen-password";
+```
+
+Commit and push — Vercel auto-redeploys.
+
+```bash
+git add src/auth.js
+git commit -m "Update login credentials"
+git push
+```
+
+> **Note**: This is still a client-side gate, not real authentication. Anyone with the URL and dev-tools can see the credentials. Keep the link private (unlisted), or switch to Firebase email/password auth (see §6).
+
+---
+
+## 5. Connect Firebase (free, shared between both phones)
+
+The site is already wired for Firebase. Without the keys it runs in local-only
+mode; with the keys, the lighthouse, chat, letters, photos, tic-tac-toe board,
+and call link are shared.
+
+### 5.1 Create the project and database
 
 1. Open <https://console.firebase.google.com> → **Add project**.
 2. Give it a private name (for example `deux-au-lac`). Google Analytics is not needed.
 3. In the left menu, open **Build → Realtime Database → Create Database**.
 4. Pick the region closest to you (Singapore `asia-southeast1` is a good choice for the Philippines and India).
-5. Choose **Start in test mode** for now. You will replace the rules in §4.5.
+5. Choose **Start in test mode** for now. You will replace the rules in step 5.4.
 
-### 4.2 Enable Email/Password sign-in
+### 5.2 Enable anonymous sign-in
 
 1. Open **Build → Authentication → Get started**.
 2. Open the **Sign-in method** tab.
-3. Enable **Email/Password** and save.
-4. Leave **Anonymous** disabled. The lake no longer uses anonymous sign-in.
+3. Enable **Anonymous** and save.
 
-### 4.3 Create the two accounts and copy their UIDs
+The app signs each visitor in anonymously so the database rules can require a
+signed-in user without adding another password screen.
 
-1. Open **Authentication → Users → Add user**.
-2. Add one email and password for each of you. Use inboxes you control; the email is only the login name and does not need to appear on the site.
-3. After each user appears in the list, copy its **UID** (a long string such as `a1B2c3D4e5F6g7H8i9J0k1L2m3N4`).
-4. Keep both UIDs. They go in two places: `VITE_ALLOWED_UIDS` and `database.rules.json`.
-
-> Both accounts have full access to the shared lake. The Sophie/Sairam picker is
-> an identity choice, not a second permission level. Anyone who has one account's
-> email and password can enter as either person.
-
-### 4.4 Copy the web config and allowlist
+### 5.3 Copy the web config
 
 1. Open **Project settings** (gear icon) → **General**.
 2. Scroll to **Your apps** → **Web** (`</>`).
@@ -112,14 +122,10 @@ VITE_FIREBASE_PROJECT_ID=deux-au-lac
 VITE_FIREBASE_STORAGE_BUCKET=deux-au-lac.firebasestorage.app
 VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
 VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef123456
-VITE_ALLOWED_UIDS=PASTE_SOPHIE_UID,PASTE_SAIRAM_UID
 ```
 
-`VITE_FIREBASE_DATABASE_URL` is the important Firebase value; copy the exact URL
-shown at the top of the Realtime Database page.
-
-`VITE_ALLOWED_UIDS` is the allowlist. If it is empty, the app deliberately stays
-local-only even when the rest of the Firebase config is present.
+`VITE_FIREBASE_DATABASE_URL` is the important one. Copy the exact URL shown at
+the top of the Realtime Database page.
 
 Restart the dev server:
 
@@ -127,10 +133,9 @@ Restart the dev server:
 npm run dev
 ```
 
-After you sign in, the room header should say **shared**. The gate now asks for
-**Email** and **Password** instead of the local preview username.
+The room header should now say **shared** instead of **this device**.
 
-### 4.5 Lock the database to your two UIDs
+### 5.4 Put the database rules in place
 
 The repository includes `database.rules.json`:
 
@@ -138,47 +143,30 @@ The repository includes `database.rules.json`:
 {
   "rules": {
     "deux-au-lac": {
-      ".read": "auth != null && (auth.uid === 'REPLACE_WITH_SOPHIE_UID' || auth.uid === 'REPLACE_WITH_SAIRAM_UID')",
-      ".write": "auth != null && (auth.uid === 'REPLACE_WITH_SOPHIE_UID' || auth.uid === 'REPLACE_WITH_SAIRAM_UID')"
+      ".read": "auth != null",
+      ".write": "auth != null"
     }
   }
 }
 ```
 
-Replace both placeholders with the real UIDs from §4.3, then paste the file into
-**Realtime Database → Rules → Publish**. Or, with the Firebase CLI:
+Paste that into **Realtime Database → Rules → Publish**. Or, with the Firebase
+CLI:
 
 ```bash
 npx firebase-tools login
 npx firebase-tools deploy --only database
 ```
 
-What these rules enforce:
+The rules keep the lake under the `deux-au-lac` path and require a signed-in
+(anonymous) visitor. The app writes nothing outside that path.
 
-- Everything lives under `deux-au-lac`; nothing outside that path is readable or writable.
-- A request must come from a signed-in Firebase user whose UID is in the list.
-- Everyone else is denied, even with the database URL and web config. Those values are not secrets.
-- The rules allowlist and `VITE_ALLOWED_UIDS` are two halves of the same lock. If they disagree, sign-in succeeds but the lake cannot read or write, and the console shows `PERMISSION_DENIED`.
-
-### 4.6 Add the same variables to Vercel
+### 5.5 Add the same variables to Vercel
 
 1. Vercel → your project → **Settings → Environment Variables**.
-2. Add each `VITE_FIREBASE_*` variable **and** `VITE_ALLOWED_UIDS` from `.env.local`.
+2. Add each `VITE_FIREBASE_*` variable from `.env.local`.
 3. Apply them to **Production**, **Preview**, and **Development**.
-4. Redeploy (or push a commit). Vite bakes these values into the build, so changing them requires a new deploy.
-
----
-
-## 5. The gate, sessions, and what "private" means
-
-- **Firebase configured:** the front gate is a real Firebase Email/Password login. A successful sign-in is accepted only when the account's UID is in `VITE_ALLOWED_UIDS`; the database rules independently enforce the same list.
-- **No Firebase config:** the gate keeps the local `root` / `root` preview and everything stays in this browser. That mode is for development, not for a public URL.
-- **Sessions:** Firebase uses `browserSessionPersistence`, matching the old per-tab behavior. Closing the browser ends the session; reopening asks you to sign in again.
-- **Lock this device:** signs out of Firebase, clears the local session marker, and returns to the email gate. The local photo cache stays on the device; use the browser's “clear site data” if you want it gone.
-- **Identity:** after sign-in you still choose Sophie or Sairam. That choice is stored in `localStorage` and can be changed from the top of the map.
-- **Use strong, unique passwords.** There is no shared “site password” anymore; the lake is only as private as the two Firebase account passwords.
-- **The web config is public by design.** `apiKey`, `authDomain`, and `databaseURL` identify the project; they do not grant access. Never put a service-account key or admin credential in a frontend build.
-- **`.env.local` stays out of git.** The repository's `.gitignore` excludes `.env.*` except `.env.example`.
+4. Redeploy (or push a commit). Vite bakes these values into the build.
 
 ---
 
@@ -213,16 +201,11 @@ What these rules enforce:
 
 ### Privacy note
 
-The Firebase web config is visible in the browser bundle. That is expected:
-security is enforced by Firebase Authentication and the UID allowlist in
-`database.rules.json`, not by hiding the config. UIDs are identifiers, not
-passwords; knowing an allowed UID does not let anyone sign in as that account.
-Keep `.env.local` private and publish the rules before sharing the URL.
-
-The local cache is not encrypted. A person with access to an unlocked device can
-read cached photos and messages from that browser; locking the site does not
-erase them. Use the browser's “clear site data” option when handing a device to
-someone else.
+The `root` / `root` gate is a private-feeling front door, not real security.
+The Firebase web config is visible in the browser bundle, and Anonymous auth
+means anyone who finds the URL can create a session. Keep the deployed URL
+unlisted. For stronger privacy later, switch to Firebase email/password auth
+for the two of you and change the rules to allow only your two UIDs.
 
 ---
 
@@ -232,12 +215,8 @@ someone else.
 |---------|-----|
 | **Blank page / 404 on refresh** | Ensure `vite.config.js` has `base: "./"` (it does). Vercel serves SPAs correctly by default. |
 | **Fonts not loading** | Fonts are self-hosted via Fontsource; they’re bundled. Check the Network tab for 404s on `.woff2` files. |
-| **Rooms say “this device” instead of “shared”** | Either the `VITE_FIREBASE_*` variables or `VITE_ALLOWED_UIDS` is missing from the build. Add both in Vercel and redeploy. |
-| **“That account isn't on the list for this lake”** | The signed-in UID is not in `VITE_ALLOWED_UIDS`. Copy the UID from Authentication → Users, add it to the variable, and redeploy. |
-| **Forgot the password** | Firebase console → Authentication → Users → open the account menu → **Reset password**, or set a new password there. |
-| **“Email/password sign-in isn't turned on”** | Enable the Email/Password provider in Authentication → Sign-in method (§4.2). |
-| **Console shows `PERMISSION_DENIED`** | The UID list in the published rules does not match `VITE_ALLOWED_UIDS`, or the rules were never published (§4.5). |
-| **Lighthouse never lights on the other phone** | Check that Email/Password sign-in is enabled (§4.2), both UIDs are in `VITE_ALLOWED_UIDS`, the rules are published (§4.5), and `VITE_FIREBASE_DATABASE_URL` is the exact URL from the console. |
+| **Rooms say “this device” instead of “shared”** | The `VITE_FIREBASE_*` variables are missing from the build. Add them in Vercel and redeploy. |
+| **Lighthouse never lights on the other phone** | Check that Anonymous sign-in is enabled (§5.2), the database rules are published (§5.4), and `VITE_FIREBASE_DATABASE_URL` is the exact URL from the console. |
 | **Photos show “developing…” forever** | The photo node is still uploading, or the database rules block reads. Check the browser console and the Realtime Database → Data tab. |
 | **Custom domain shows “Invalid SSL”** | Wait 10–15 min after DNS propagates; Vercel provisions Let’s Encrypt automatically. |
 | **Build fails with “out of memory”** | The build is small (~420 kB JS / ~132 kB gzip). If it happens, add `NODE_OPTIONS=--max-old-space-size=4096` in Vercel build env. |
